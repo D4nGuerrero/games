@@ -1,0 +1,1 @@
+import{sr as e}from"./index-D-mR5XjC.js";import{t}from"./flowGraphKeyboardEventBlock-BL2m5LQQ.js";var n=class extends t{constructor(e){super(e),this.type=`KeyUp`}getClassName(){return`FlowGraphKeyUpEventBlock`}},r=!1;function i(){r||(r=!0,e(`FlowGraphKeyUpEventBlock`,n))}export{n as FlowGraphKeyUpEventBlock,i as RegisterFlowGraphKeyUpEventBlock};
