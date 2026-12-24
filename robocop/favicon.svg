@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 450" width="350" height="450">
+<defs>
+<linearGradient id="metal"><stop stop-color="#44649a"/><stop offset=".15" stop-color="#a8d8ff"/><stop offset=".22" stop-color="#6999d0"/><stop offset=".48" stop-color="#42659e"/><stop offset=".78" stop-color="#352654"/><stop offset=".9" stop-color="#a46ad9"/><stop offset="1" stop-color="#42326c"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#c5e7ff"/><stop offset=".6" stop-color="#899bd7"/><stop offset="1" stop-color="#8856b4"/></linearGradient>
+<linearGradient id="skin" x2="0" y2="1"><stop stop-color="#eaa27e"/><stop offset=".3" stop-color="#ffc09b"/><stop offset="1" stop-color="#f4ad85"/></linearGradient>
+<radialGradient id="shine"><stop stop-color="#fff"/><stop offset=".25" stop-color="#e7f7ff" stop-opacity=".95"/><stop offset="1" stop-color="#c3eaff" stop-opacity="0"/></radialGradient>
+<clipPath id="helmet"><path d="M5 276V145C5 62 64 7 148 7H202C286 7 345 62 345 145V276Q175 300 5 276Z"/></clipPath>
+</defs>
+<path d="M22 260H328V373Q328 378 322 383L251 442Q247 446 238 446H112Q104 446 99 442L28 383Q22 378 22 373Z" fill="#222526" stroke="#101216" stroke-width="5" stroke-linejoin="round"/>
+<path d="M47 266H303V362L245 404Q175 348 105 404L47 362Z" fill="url(#skin)" stroke="#111318" stroke-width="4"/>
+<path d="M118 334L162 320L175 334L188 320L232 334M85 332Q78 358 105 370M265 332Q272 358 245 370" fill="none" stroke="#c98664" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+<path d="M5 276V145C5 62 64 7 148 7H202C286 7 345 62 345 145V276Q175 300 5 276Z" fill="url(#metal)" stroke="#181936" stroke-width="5"/>
+<g clip-path="url(#helmet)"><path d="M12 150V145C12 68 68 14 148 14H202C282 14 338 68 338 145V150" fill="none" stroke="url(#rim)" stroke-width="7" opacity=".8"/><ellipse cx="62" cy="85" rx="40" ry="66" fill="url(#shine)" transform="rotate(23 62 85)"/><path d="M0 152Q175 147 350 152V164Q175 159 0 164Z" fill="#253451" opacity=".8"/><path d="M0 165Q175 160 350 165" fill="none" stroke="url(#rim)" stroke-width="3"/><path d="M0 217H350" stroke="#202942" stroke-width="8" opacity=".75"/><rect x="46" y="201" width="258" height="33" rx="16.5" fill="#08090e" stroke="url(#rim)" stroke-width="2"/></g>
+</svg>

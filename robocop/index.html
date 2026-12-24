@@ -1,22 +1,99 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="/games/robocop/favicon.svg" />
     <title>RoboCop</title>
-    <script type="module" crossorigin src="/games/robocop/assets/index-55T4SD65.js"></script>
-    <link rel="stylesheet" crossorigin href="/games/robocop/assets/index-Dq5WBUot.css">
+    <script type="module" crossorigin src="/games/robocop/assets/index-Cbo_L6D5.js"></script>
+    <link rel="modulepreload" crossorigin href="/games/robocop/assets/three.core-Dy3xZ1WG.js">
+    <link rel="modulepreload" crossorigin href="/games/robocop/assets/servo-DYYjIMLv.js">
+    <link rel="modulepreload" crossorigin href="/games/robocop/assets/ServoAudioEngine-mxbAlrql.js">
+    <link rel="stylesheet" crossorigin href="/games/robocop/assets/index-D90k090K.css">
   </head>
   <body>
     <canvas id="view"></canvas>
     <div id="crosshair" hidden></div>
     <div id="ammo" hidden></div>
-    <main id="menu">
-      <h1>RoboCop</h1>
-      <p id="status" role="status">Loading...</p>
-      <button id="play" type="button" hidden>Play</button>
-      <p class="keys">WASD move &middot; Mouse look &middot; Space jump &middot; Shift sprint<br />Left click fire &middot; R reload &middot; Esc pause &middot; F3 statistics</p>
+    <div id="debug-hint" hidden>[~] LIVE DEBUG</div>
+    <section id="pov-hud" hidden aria-label="Unit vision HUD" data-scan="off">
+      <div class="hud-crt" aria-hidden="true"></div>
+      <div class="hud-noise" aria-hidden="true"></div>
+      <div class="hud-tear" aria-hidden="true"></div>
+      <div id="hud-damage" aria-hidden="true"></div>
+      <div class="hud-frame" aria-hidden="true">
+        <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+      </div>
+      <div class="hud-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="hud-target" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="hud-panel hud-ident">
+        <svg class="ocp-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 577 577" fill="currentColor" aria-hidden="true">
+          <path d="M177 21H398L554 177V398L398 554H226V487H370L487 370V205L370 89H205L89 205V370L155 437V532L21 398V177Z"/>
+          <path d="M208 96H368L480 208V368L368 480H226V414L233 420H342L420 342V233L342 155H233L155 233V427L96 368V208Z"/>
+          <path d="M236 162H339L414 236L354 261L314 222H261L222 261V315L261 354H314L354 315L414 339L339 413H236L162 339V236Z"/>
+        </svg>
+        <div class="hud-ident-text"></div>
+      </div>
+      <div class="hud-panel hud-diag"><span class="hud-prompt">&gt;</span><span id="hud-diagnostic" role="status" aria-live="polite"></span></div>
+      <div class="hud-panel hud-right">
+        <div class="hud-directives" id="hud-directives">
+          <div class="hud-title"></div>
+          <div class="hud-rule"></div>
+          <ol></ol>
+        </div>
+        <div class="hud-enemies" id="hud-enemies-stat">
+          <span class="hud-k">HOSTILES</span><span id="hud-enemies">00</span><span class="hud-dim">PROX</span>
+        </div>
+      </div>
+      <div class="hud-panel hud-system">
+        <div class="hud-title">SYSTEM STATUS</div>
+        <div class="hud-rule"></div>
+        <div class="hud-row" id="hud-armor-stat"><span class="hud-k">ARMOR</span><span class="hud-seg" id="hud-armor-bar"></span><span class="hud-pct" id="hud-armor">100%</span></div>
+        <div class="hud-row" id="hud-health-stat"><span class="hud-k">VITALS</span><span class="hud-seg" id="hud-health-bar"></span><span class="hud-pct" id="hud-health">100%</span></div>
+        <div class="hud-warn" id="hud-warn"></div>
+      </div>
+      <div class="hud-panel hud-weapon" id="hud-ammo-stat">
+        <div class="hud-row"><span class="hud-k">WEAPON</span><span>AUTO-9</span></div>
+        <div class="hud-row"><span class="hud-k">AMMO</span><span><span id="hud-rounds">48</span> / <span id="hud-reserve">192</span></span></div>
+        <div class="hud-row"><span class="hud-k">MODE</span><span id="hud-mode">AUTO</span></div>
+        <div class="hud-weapon-msg" id="hud-weapon-status">WEAPON READY</div>
+      </div>
+      <div class="hud-boot" id="hud-boot"></div>
+    </section>
+    <section id="view-debug" hidden aria-label="First person view tuning">
+      <div class="view-debug-values">
+        <span>POS <b id="view-pos-x">0.000</b> <b id="view-pos-y">0.000</b> <b id="view-pos-z">0.000</b></span>
+        <span>ROT <b id="view-rot-x">0.000</b> <b id="view-rot-y">0.000</b> <b id="view-rot-z">0.000</b></span>
+      </div>
+      <div class="view-debug-keys">
+        <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> X</span>
+        <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Y</span>
+        <span><kbd>[</kbd><kbd>]</kbd> Z</span>
+        <span><kbd>SHIFT</kbd>+<kbd>&larr;&rarr;</kbd> YAW</span>
+        <span><kbd>SHIFT</kbd>+<kbd>&uarr;&darr;</kbd> PITCH</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> ROLL</span>
+        <span><kbd>HOME</kbd> RESET</span>
+      </div>
+    </section>
+    <main id="menu" hidden>
+      <div class="terminal" aria-label="RoboCop internal terminal">
+        <header class="terminal-head">
+          <div class="terminal-line terminal-brand">OCP // CYBERNETIC SYSTEMS</div>
+          <div class="terminal-line terminal-unit">UNIT: RC-01 &middot; DIRECTIVE PRIME</div>
+          <div class="terminal-status-line">SYSTEM STATUS: <span id="status" role="status">Loading...</span></div>
+        </header>
+        <div class="terminal-body">
+          <div id="terminal-section" class="terminal-section" hidden></div>
+          <nav id="menu-options" class="terminal-options" role="menu" aria-label="RC-01 system menu"></nav>
+        </div>
+        <footer class="terminal-foot">
+          <div class="terminal-prompt"><span id="terminal-prompt-text">AWAITING OPERATOR INPUT</span><span class="terminal-cursor" aria-hidden="true">█</span></div>
+          <div id="terminal-hint" class="terminal-hint">ESC: RESUME</div>
+        </footer>
+        <p class="terminal-credit">Auto-9 by <a href="https://sketchfab.com/3d-models/omnicorp-auto-9-56f0f8a769c040fd83e5fd820b4af719">Tuuttipingu</a> &middot; RoboCop by <a href="https://sketchfab.com/3d-models/robocop-rogue-city-17983f7a76d54b4ba46ddee598e196eb">Vertalius</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        <button id="play" type="button" hidden>Play</button>
+      </div>
+      <div id="terminal-init" class="terminal-init" aria-hidden="true"></div>
     </main>
   </body>
 </html>

@@ -1,0 +1,47 @@
+import{c as e,d as t,l as n,o as r,p as i,t as a}from"./servo-DYYjIMLv.js";var o=[{key:`masterVolume`,label:`MASTER VOLUME`,min:0,max:1.5,step:.01,digits:2},{key:`startVolume`,label:`START VOLUME`,min:0,max:2,step:.01,digits:2},{key:`loopVolume`,label:`LOOP VOLUME`,min:0,max:2,step:.01,digits:2},{key:`endVolume`,label:`END VOLUME`,min:0,max:2,step:.01,digits:2},{key:`playbackRate`,label:`PLAYBACK RATE`,min:.5,max:2,step:.01,digits:2,unit:`X`},{key:`pitchVariation`,label:`PITCH VARIATION`,min:0,max:.25,step:.005,digits:3},{key:`rateRange`,label:`VELOCITY RATE SPAN`,min:0,max:1,step:.01,digits:2},{key:`quietFloor`,label:`SLOW-MOVE LOOP LEVEL`,min:0,max:1,step:.01,digits:2},{key:`movementSensitivity`,label:`MOVEMENT SENSITIVITY`,min:.1,max:3,step:.05,digits:2},{key:`activationThreshold`,label:`ACTIVATION THRESHOLD`,min:.01,max:.8,step:.005,digits:3},{key:`stopThreshold`,label:`STOP THRESHOLD`,min:0,max:.6,step:.005,digits:3},{key:`crossfade`,label:`CROSSFADE`,min:.005,max:.3,step:.005,digits:3,unit:` S`},{key:`minMovementDuration`,label:`MIN MOVEMENT DURATION`,min:0,max:.5,step:.01,digits:2,unit:` S`},{key:`stopHold`,label:`STOP HOLD`,min:0,max:.3,step:.01,digits:2,unit:` S`},{key:`speedSmoothing`,label:`SPEED SMOOTHING`,min:0,max:.5,step:.01,digits:2,unit:` S`},{key:`retriggerDelay`,label:`RETRIGGER DELAY`,min:0,max:.5,step:.01,digits:2,unit:` S`},{key:`loopStart`,label:`LOOP START OFFSET`,min:0,max:.8,step:.005,digits:3,unit:` S`},{key:`loopEnd`,label:`LOOP END OFFSET`,min:0,max:.8,step:.005,digits:3,unit:` S`},{key:`loopSeam`,label:`LOOP SEAM CROSSFADE`,min:0,max:.3,step:.005,digits:3,unit:` S`}],s={"OCP DEFAULT":{},"HEAVY ACTUATOR":{playbackRate:.82,loopVolume:.85,endVolume:1,rateRange:.22,activationThreshold:.18},"LIGHT SERVO":{playbackRate:1.22,loopVolume:.55,startVolume:1.1,rateRange:.4,activationThreshold:.1}},c={procedural:`PROCEDURAL`,sample:`SAMPLE-BASED`,"per-channel":`PER-CHANNEL`,disabled:`DISABLED`},l={head:`HEAD`,torso:`TORSO`,arm:`ARM`,ads:`ADS`},u=[`head`,`torso`,`arm`,`ads`],d=`
+  <div class="servo-mode-bar">
+    <label class="servo-movement">SERVO ENGINE
+      <select data-role="servo-mode">
+        ${Object.keys(c).map(e=>`<option value="${e}">${c[e]}</option>`).join(``)}
+      </select>
+    </label>
+    <div class="servo-channel-row" data-role="servo-channels">
+      ${u.map(e=>`<label class="servo-movement">${l[e]}
+          <select data-channel="${e}">
+            <option value="procedural">PROCEDURAL</option>
+            <option value="sample">SAMPLE</option>
+            <option value="off">OFF</option>
+          </select>
+        </label>`).join(``)}
+    </div>
+    <span class="servo-mode-note" data-role="servo-mode-note"></span>
+  </div>
+  <section class="servo-sample-panel" data-role="sample-panel" hidden>
+    <div class="servo-editor-toolbar">
+      <strong class="servo-sample-title">SAMPLE ENGINE</strong>
+      <label class="servo-movement">PRESET
+        <select data-role="sample-preset">
+          <option value="">CUSTOM</option>
+          ${Object.keys(s).map(e=>`<option value="${e}">${e}</option>`).join(``)}
+        </select>
+      </label>
+      <label class="servo-movement">PREVIEW
+        <select data-role="sample-channel">
+          ${u.map(e=>`<option value="${e}">${l[e]}</option>`).join(``)}
+        </select>
+      </label>
+      <label class="servo-movement" title="One loop follows the fastest channel; off layers a loop per channel">
+        <input type="checkbox" data-role="sample-shared" /> SHARED VOICE
+      </label>
+      <button type="button" data-sample="preview">PLAY CYCLE</button>
+      <button type="button" data-sample="reference">PLAY REFERENCE</button>
+      <button type="button" data-sample="stop">STOP</button>
+      <button type="button" data-sample="reset">RESET DEFAULTS</button>
+      <button type="button" data-sample="export">EXPORT JSON</button>
+      <button type="button" data-sample="import">IMPORT JSON</button>
+    </div>
+    <div class="servo-editor-controls servo-sample-controls" data-role="sample-controls"></div>
+    <div class="servo-editor-status" data-role="sample-status">SAMPLES NOT LOADED</div>
+    <input type="file" data-role="sample-import" accept=".json,application/json" hidden />
+  </section>
+`,f=class{editorRoot;options;modeSelect;channelRow;channelSelects=new Map;note;samplePanel;presetSelect;previewChannel;status;importFile;sharedToggle;inputs=new Map;proceduralSections;constructor(e,t){this.editorRoot=e,this.options=t;let r=e.querySelector(`.servo-editor-panel`),o=r.querySelector(`.servo-editor-head`),c=document.createElement(`div`);c.innerHTML=d,o.after(...Array.from(c.children)),this.proceduralSections=Array.from(r.querySelectorAll(`:scope > .servo-editor-toolbar, :scope > .servo-editor-content`));for(let e of this.proceduralSections)e.dataset.engine=`procedural`;this.modeSelect=this.query(`[data-role=servo-mode]`),this.channelRow=this.query(`[data-role=servo-channels]`),this.note=this.query(`[data-role=servo-mode-note]`),this.samplePanel=this.query(`[data-role=sample-panel]`),this.presetSelect=this.query(`[data-role=sample-preset]`),this.previewChannel=this.query(`[data-role=sample-channel]`),this.status=this.query(`[data-role=sample-status]`),this.importFile=this.query(`[data-role=sample-import]`);for(let e of i)this.channelSelects.set(e,this.query(`[data-channel=${e}]`));this.buildControls(),this.modeSelect.addEventListener(`change`,()=>this.applyRouting());for(let e of this.channelSelects.values())e.addEventListener(`change`,()=>this.applyRouting());this.presetSelect.addEventListener(`change`,()=>{let e=s[this.presetSelect.value];e&&this.commit(n(e,a),`PRESET ${this.presetSelect.value} APPLIED`)}),this.samplePanel.addEventListener(`click`,e=>{let t=e.target.closest(`[data-sample]`)?.dataset.sample;t&&this.handle(t)}),this.importFile.addEventListener(`change`,()=>void this.importJson()),this.sharedToggle=this.query(`[data-role=sample-shared]`),this.sharedToggle.addEventListener(`change`,()=>{this.presetSelect.value=``,this.commit({...this.options.getSampleSettings(),sharedVoice:this.sharedToggle.checked})})}refresh(){let e=this.options.router.getRouting();this.modeSelect.value=e.mode;for(let[t,n]of this.channelSelects)n.value=e.channels[t];this.syncInputs(this.options.getSampleSettings()),this.updateVisibility(),this.options.router.usesEngine(`sample`)&&this.withSample(()=>void 0)}applyRouting(){let t={};for(let[e,n]of this.channelSelects)t[e]=n.value;let n={mode:this.modeSelect.value,channels:t};this.options.router.setRouting(n),e(this.options.router.getRouting()),this.updateVisibility(),this.options.router.usesEngine(`sample`)&&this.withSample(()=>void 0)}updateVisibility(){let e=this.options.router.getRouting(),n=new Set(i.map(n=>t(e,n)));this.channelRow.hidden=e.mode!==`per-channel`;for(let e of this.proceduralSections)e.hidden=!n.has(`procedural`);this.samplePanel.hidden=!n.has(`sample`),this.note.textContent=e.mode===`disabled`?`ALL SERVO CHANNELS MUTED`:``}buildControls(){let e=this.query(`[data-role=sample-controls]`);for(let t of o){let r=document.createElement(`label`);r.className=`servo-control`;let i=document.createElement(`span`);i.className=`servo-control-name`,i.textContent=t.label;let o=document.createElement(`input`);o.type=`range`,o.min=String(t.min),o.max=String(t.max),o.step=String(t.step);let s=document.createElement(`span`);s.className=`servo-control-value`,o.addEventListener(`input`,()=>{let e={...this.options.getSampleSettings(),[t.key]:Number(o.value)};this.presetSelect.value=``,this.commit(n(e,a))}),r.append(i,o,s),e.append(r),this.inputs.set(t.key,{input:o,output:s,def:t})}}syncInputs(e){this.sharedToggle.checked=e.sharedVoice;for(let{input:t,output:n,def:r}of this.inputs.values())t.value=String(e[r.key]),n.textContent=`${e[r.key].toFixed(r.digits)}${r.unit??``}`}commit(e,t){this.options.setSampleSettings(e),r(e),this.syncInputs(e),t&&this.setStatus(t)}async handle(e){switch(e){case`preview`:await this.withSample(e=>e.preview(this.previewChannel.value,1.3,.7));break;case`reference`:await this.withSample(e=>e.playReference());break;case`stop`:await this.withSample(e=>e.silence());break;case`reset`:this.presetSelect.value=``,this.commit(n(a),`SAMPLE SETTINGS RESET`);break;case`export`:this.exportJson();break;case`import`:this.importFile.click()}}async withSample(e){try{let t=await this.options.loadSample();e(t),this.status.textContent===`SAMPLES NOT LOADED`&&this.setStatus(`SAMPLES READY // LOOP ${t.getLoopDuration().toFixed(3)} S`)}catch{this.setStatus(`SAMPLE LOAD FAILED // CHECK assets/audio/servo`)}}exportJson(){let e={engine:`sample-servo`,version:1,settings:this.options.getSampleSettings()},t=URL.createObjectURL(new Blob([JSON.stringify(e,null,2)],{type:`application/json`})),n=document.createElement(`a`);n.href=t,n.download=`robocop-servo-samples.json`,n.click(),window.setTimeout(()=>URL.revokeObjectURL(t),1e3),this.setStatus(`SAMPLE SETTINGS EXPORTED AS JSON`)}async importJson(){let e=this.importFile.files?.[0];if(this.importFile.value=``,e)try{let t=JSON.parse(await e.text());if(`head`in t&&`torso`in t){this.setStatus(`IMPORT REJECTED // PROCEDURAL PRESET FILE: USE IMPORT JSON ABOVE`);return}let r=(t.engine===`sample-servo`?t.settings:t)??{};this.presetSelect.value=``,this.commit(n(r,a),`IMPORTED ${e.name.toUpperCase()}`)}catch{this.setStatus(`IMPORT FAILED // INVALID JSON`)}}setStatus(e){this.status.textContent=e}query(e){return this.editorRoot.querySelector(e)}};export{f as ServoAudioPanel};
